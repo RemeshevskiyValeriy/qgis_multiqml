@@ -7,7 +7,7 @@ description[ru]=Примените стиль из файла QML к неско�
 about=Select an existing QML style file to apply it to multiple raster or vector layers to make them appear to be the same. Developed by NextGIS. Any feedback is welcome at https://nextgis.com/contact
 about[ru]=Выберите существующий файл стиля QML, чтобы применить его к нескольким растровым или векторным слоям, чтобы они выглядели одинаково. Разработан компанией NextGIS. Любые отзывы приветствуются на https://nextgis.com/contact.
 category=Plugins
-version=0.7.0
+version=0.8.0
 
 icon=icons/multiqml_logo.svg
 
@@ -16,6 +16,12 @@ authorName=NextGIS
 email=info@nextgis.com
 
 changelog=
+      0.8.0
+        * Added support for Qt6 and QGIS 4.
+        * Updated the minimum supported QGIS version to 3.32.
+        * Fixed applying and restoring QML styles for vector layers with embedded styles.
+        * Fixed delayed map redraw after restoring the initial style.
+        * Updated the plugin icon, menu, About dialog, and Russian translation.
       0.7.0
         * Updated the "About plugin" dialog
         * Added plugin item to help menu
