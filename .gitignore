@@ -49,6 +49,7 @@ coverage.xml
 *.py,cover
 .hypothesis/
 .pytest_cache/
+.ruff_cache/
 cover/
 
 # Translations
@@ -154,6 +155,9 @@ dmypy.json
 # Cython debug symbols
 cython_debug/
 
+# Visual Studio Code
+/.vscode/
+
 # PyCharm
 #  JetBrains specific template is maintained in a separate JetBrains.gitignore that can
 #  be found at https://github.com/github/gitignore/blob/main/Global/JetBrains.gitignore
@@ -219,6 +223,7 @@ compile_commands.json
 # PyQt
 *_base.py
 resources.py
+resources_rc.py
 
 # QGIS
 *.db

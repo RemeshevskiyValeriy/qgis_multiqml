@@ -1,5 +1,3 @@
-# -*- coding: utf-8 -*-
-
 # ******************************************************************************
 #
 # MultiQML
@@ -24,59 +22,56 @@
 # MA 02110-1335 USA.
 #
 # ******************************************************************************
-import os
-from configparser import ConfigParser
+from configparser import ConfigParser, Error
+from pathlib import Path
 
-from qgis.core import *
-from qgis.gui import *
-from qgis.PyQt.QtCore import *
-from qgis.PyQt.QtGui import *
-from qgis.PyQt.QtWidgets import (
-    QAction,
-    QApplication,
-    QDialog,
-    QLabel,
-    QPushButton,
-    QVBoxLayout,
-)
+from qgis.core import QgsApplication, QgsSettings
+from qgis.PyQt.QtCore import QCoreApplication, QLocale, QTranslator
+from qgis.PyQt.QtGui import QIcon
+from qgis.PyQt.QtWidgets import QAction
 
-from . import about_dialog, resources  # noqa: F401
-from .multiqml import MultiQmlDlg
+from multiqml.about_dialog import AboutDialog
+from multiqml.multiqml import MultiQmlDlg
 
 
 class MultiQmlPlugin:
     def __init__(self, iface):
         self.iface = iface
-
-        # Save reference to the QGIS interface
-        self.iface = iface
-        # initialize plugin directory
-        self.plugin_dir = os.path.dirname(__file__)
-        # initialize locale
-        locale = QSettings().value("locale/userLocale")[0:2]
-        self.localePath = os.path.join(
-            self.plugin_dir, "i18n", "multiqml_{}.qm".format(locale)
-        )
-
-        if QFileInfo(self.localePath).exists():
-            self.translator = QTranslator()
-            self.translator.load(self.localePath)
-            QCoreApplication.installTranslator(self.translator)
+        self.plugin_dir = Path(__file__).parent
+        self._translator = None
+        self.isMultiQmlRun = False
 
     def initGui(self):
+        settings = QgsSettings()
+        locale = QLocale.system().name()
+        if settings.value("locale/overrideFlag", False, type=bool):
+            locale = settings.value("locale/userLocale", locale, type=str)
+        translation_path = (
+            self.plugin_dir / "i18n" / f"multiqml_{locale[:2]}.qm"
+        )
+        translator = QTranslator()
+        if translator.load(
+            str(translation_path)
+        ) and QCoreApplication.installTranslator(translator):
+            self._translator = translator
+
+        plugin_icon = QIcon(
+            str(self.plugin_dir / "icons" / "multiqml_logo.svg")
+        )
         self.actionRun = QAction(
-            QIcon(":/plugins/multiqml/icons/icon.png"),
-            QApplication.translate("MultiQmlPlugin", "MultiQml"),
+            plugin_icon,
+            QCoreApplication.translate("MultiQmlPlugin", "MultiQml"),
             self.iface.mainWindow(),
         )
         self.actionRun.setWhatsThis(
-            QApplication.translate(
+            QCoreApplication.translate(
                 "MultiQmlPlugin",
                 "Apply single qml style to multiple raster or vector layers",
             )
         )
         self.actionAbout = QAction(
-            QApplication.translate("MultiQmlPlugin", "About"),
+            QgsApplication.getThemeIcon("mActionPropertiesWidget.svg"),
+            QCoreApplication.translate("MultiQmlPlugin", "About"),
             self.iface.mainWindow(),
         )
 
@@ -84,54 +79,67 @@ class MultiQmlPlugin:
         self.actionAbout.triggered.connect(self.about)
 
         self.iface.addToolBarIcon(self.actionRun)
-        self.iface.addPluginToMenu(
-            QApplication.translate("MultiQmlPlugin", "&MultiQml"),
-            self.actionRun,
+        self._menu_name = QCoreApplication.translate(
+            "MultiQmlPlugin", "&MultiQml"
         )
-        self.iface.addPluginToMenu(
-            QApplication.translate("MultiQmlPlugin", "&MultiQml"),
-            self.actionAbout,
-        )
+        self.iface.addPluginToMenu(self._menu_name, self.actionRun)
+        self.iface.addPluginToMenu(self._menu_name, self.actionAbout)
+        for action in self.iface.pluginMenu().actions():
+            submenu = action.menu()
+            if submenu is not None and self.actionRun in submenu.actions():
+                submenu.setIcon(plugin_icon)
+                break
 
+        self._help_menu = self.iface.pluginHelpMenu()
         self.__show_help_action = QAction(
-            QIcon(":/plugins/multiqml/icons/icon.png"),
+            plugin_icon,
             "MultiQml",
+            self._help_menu,
         )
         self.__show_help_action.triggered.connect(self.about)
-        plugin_help_menu = self.iface.pluginHelpMenu()
-        assert plugin_help_menu is not None
-        plugin_help_menu.addAction(self.__show_help_action)
-
-        self.isMultiQmlRun = False
+        self._help_menu.addAction(self.__show_help_action)
 
     def unload(self):
-        self.iface.removePluginMenu(
-            QApplication.translate("MultiQmlPlugin", "&MultiQml"),
-            self.actionRun,
-        )
-        self.iface.removePluginMenu(
-            QApplication.translate("MultiQmlPlugin", "&MultiQml"),
-            self.actionAbout,
-        )
         self.iface.removeToolBarIcon(self.actionRun)
+        self.iface.removePluginMenu(self._menu_name, self.actionRun)
+        self.iface.removePluginMenu(self._menu_name, self.actionAbout)
+        self._help_menu.removeAction(self.__show_help_action)
+
+        self.actionRun.triggered.disconnect(self.run)
+        self.actionAbout.triggered.disconnect(self.about)
+        self.__show_help_action.triggered.disconnect(self.about)
+        self.actionRun.deleteLater()
+        self.actionAbout.deleteLater()
+        self.__show_help_action.deleteLater()
+        self.actionRun = self.actionAbout = self.__show_help_action = None
+
+        if self._translator is not None:
+            QCoreApplication.removeTranslator(self._translator)
+            self._translator = None
 
     def run(self):
-        if not self.isMultiQmlRun:
-            self.isMultiQmlRun = True
-            dlgMain = MultiQmlDlg(self.iface.mainWindow(), self.iface)
-            dlgMain.show()
-            dlgMain.exec()
+        if self.isMultiQmlRun:
+            return
+
+        dialog = MultiQmlDlg(self.iface.mainWindow(), self.iface)
+        self.isMultiQmlRun = True
+        try:
+            dialog.exec()
+        finally:
             self.isMultiQmlRun = False
+            dialog.deleteLater()
 
     def about(self):
-        dlg = about_dialog.AboutDialog(os.path.basename(self.plugin_dir))
-        dlg.exec()
+        dialog = AboutDialog(__package__, self.iface.mainWindow())
+        try:
+            dialog.exec()
+        finally:
+            dialog.deleteLater()
 
     def get_version(self):
+        config = ConfigParser(interpolation=None)
         try:
-            CURR_PATH = os.path.dirname(__file__)
-            cp = ConfigParser()
-            cp.readfp(open(os.path.join(CURR_PATH, "metadata.txt")))
-            return cp.get("general", "version")
-        except:
+            config.read(self.plugin_dir / "metadata.txt", encoding="utf-8")
+            return config.get("general", "version", fallback="?")
+        except (Error, OSError, UnicodeError):
             return "?"

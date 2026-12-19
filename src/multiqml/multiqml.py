@@ -1,5 +1,3 @@
-# -*- coding: utf-8 -*-
-
 # ******************************************************************************
 #
 # MultiQML
@@ -25,19 +23,29 @@
 #
 # ******************************************************************************
 
-import os
-import tempfile
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
-from qgis.PyQt.QtCore import *
-from qgis.core import *
+from qgis.core import Qgis, QgsProject
+from qgis.PyQt import uic
+from qgis.PyQt.QtCore import (
+    QCoreApplication,
+    QSettings,
+    QSize,
+    QStringListModel,
+    Qt,
+    pyqtSlot,
+)
 from qgis.PyQt.QtWidgets import (
-    QDialog,
-    QMessageBox,
-    QFileDialog,
     QAbstractItemView,
+    QDialog,
+    QFileDialog,
+    QMessageBox,
 )
 
-from .ui.multiqml_ui_base import Ui_MultiQmlForm
+Ui_MultiQmlForm, _ = uic.loadUiType(
+    str(Path(__file__).parent / "ui" / "multiqml_ui_base.ui")
+)
 
 
 # create the dialog
@@ -48,9 +56,9 @@ class MultiQmlDlg(QDialog, Ui_MultiQmlForm):
         QDialog.__init__(self, parent)
         self.setupUi(self)
 
-        self.tmpQmlSrcList = []
+        self._style_backups = TemporaryDirectory(prefix="multiqml-")
+        self.finished.connect(self._style_backups.cleanup)
 
-        self.qgsVersion = unicode(Qgis.QGIS_VERSION_INT)
         self.mapLayers = list(QgsProject.instance().mapLayers().values())
         self.fileNameStyle = ""
 
@@ -63,7 +71,7 @@ class MultiQmlDlg(QDialog, Ui_MultiQmlForm):
         self.readSettings()
 
     def showWarning(self):
-        if self.checkMakeDefault.checkState() == Qt.Checked:
+        if self.checkMakeDefault.checkState() == Qt.CheckState.Checked:
             res = QMessageBox.warning(
                 self,
                 QCoreApplication.translate("MultiQmlDlg", "MultiQML"),
@@ -71,27 +79,21 @@ class MultiQmlDlg(QDialog, Ui_MultiQmlForm):
                     "MultiQmlDlg",
                     "Enabling this option will cause overwriting of any existing QML files. Are you sure?",
                 ),
-                QMessageBox.Yes | QMessageBox.No,
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
             )
-            if res != QMessageBox.Yes:
-                self.checkMakeDefault.setCheckState(Qt.Unchecked)
-        return
+            if res != QMessageBox.StandardButton.Yes:
+                self.checkMakeDefault.setCheckState(Qt.CheckState.Unchecked)
 
     @pyqtSlot()
     def on_pbnApplyStyle_clicked(self):
         def isRasterQml():
-            qmlFile = open(self.fileNameStyle, "r")
-            line = qmlFile.readline()
-            result = False
-            while line != "":
-                if "<rasterproperties>" in line or "<rasterrenderer" in line:
-                    result = True
-                    break
-                line = qmlFile.readline()
-            qmlFile.close()
-            return result
+            with open(self.fileNameStyle, "rb") as qmlFile:
+                return any(
+                    b"<rasterproperties>" in line or b"<rasterrenderer" in line
+                    for line in qmlFile
+                )
 
-        myLastUsedDir = self.settings.value("lastStyleDir")
+        myLastUsedDir = self.settings.value("lastStyleDir", "", type=str)
         self.fileNameStyle = QFileDialog.getOpenFileName(
             self,
             QCoreApplication.translate("MultiQmlDlg", "Open style"),
@@ -103,52 +105,53 @@ class MultiQmlDlg(QDialog, Ui_MultiQmlForm):
 
         if self.fileNameStyle != "":
             selected = self.lvMapLayers.selectedIndexes()
-            layer = None
             for i in selected:
                 layer = self.mapLayers[i.row()]
 
-                if (layer.type() == QgsMapLayer.VectorLayer) and isRasterQml():
+                if layer.type() == Qgis.LayerType.Vector and isRasterQml():
                     self.myPluginMessage(
                         QCoreApplication.translate(
                             "MultiQmlDlg",
-                            f'Unable to apply raster qml style "{self.fileNameStyle}" to vector layer "{layer.name()}".',
-                        ),
+                            'Unable to apply raster QML style "{style}" to vector layer "{layer}".',
+                        ).format(style=self.fileNameStyle, layer=layer.name()),
                         "critical",
                     )
                     continue
                 elif (
-                    layer.type() == QgsMapLayer.RasterLayer
+                    layer.type() == Qgis.LayerType.Raster
                 ) and not isRasterQml():
                     self.myPluginMessage(
                         QCoreApplication.translate(
                             "MultiQmlDlg",
-                            f'Unable to apply vector qml style "{self.fileNameStyle}" to raster layer "{layer.name()}".',
-                        ),
+                            'Unable to apply vector QML style "{style}" to raster layer "{layer}".',
+                        ).format(style=self.fileNameStyle, layer=layer.name()),
                         "critical",
                     )
                     continue
 
-                message, isLoaded = layer.loadNamedStyle(self.fileNameStyle)
+                message, isLoaded = self._load_qml(layer, self.fileNameStyle)
 
                 if not isLoaded:
                     self.myPluginMessage(
                         QCoreApplication.translate(
                             "MultiQmlDlg",
-                            f'Unable to apply qml style "{self.fileNameStyle}" to layer "{layer.name()}"\n{message}.',
+                            'Unable to apply QML style "{style}" to layer "{layer}"\n{message}.',
+                        ).format(
+                            style=self.fileNameStyle,
+                            layer=layer.name(),
+                            message=message,
                         ),
                         "critical",
                     )
 
                 if self.checkMakeDefault.isChecked():
-                    msg, res = layer.saveDefaultStyle()
+                    layer.saveNamedStyle(layer.styleURI())
 
                 self.iface.layerTreeView().refreshLayerSymbology(layer.id())
                 layer.triggerRepaint()
 
-            # mapCanvas refresh is not working anymore
-            # self.iface.mapCanvas().refresh()
             self.settings.setValue(
-                "lastStyleDir", os.path.dirname(unicode(self.fileNameStyle))
+                "lastStyleDir", str(Path(self.fileNameStyle).parent)
             )
         else:
             self.myPluginMessage(
@@ -164,21 +167,22 @@ class MultiQmlDlg(QDialog, Ui_MultiQmlForm):
         for i in selected:
             layer = self.mapLayers[i.row()]
 
-            message, isLoaded = layer.loadNamedStyle(
-                self.tmpQmlSrcList[i.row()]
+            message, isLoaded = self._load_qml(
+                layer, str(Path(self._style_backups.name) / f"{i.row()}.qml")
             )
             if not isLoaded:
                 self.myPluginMessage(
                     QCoreApplication.translate(
                         "MultiQmlDlg",
-                        f'Unable to restory an initial style for layer "{layer.name()}"\n{message}.',
-                    ),
+                        'Unable to restore the initial style for layer "{layer}"\n{message}.',
+                    ).format(layer=layer.name(), message=message),
                     "critical",
                 )
+                continue
             if self.checkMakeDefault.isChecked():
-                msg, res = layer.saveDefaultStyle()
+                layer.saveNamedStyle(layer.styleURI())
             self.iface.layerTreeView().refreshLayerSymbology(layer.id())
-            self.iface.mapCanvas().refresh()
+            layer.triggerRepaint()
 
     @pyqtSlot()
     def on_pbnSelectAllLayers_clicked(self):
@@ -190,12 +194,17 @@ class MultiQmlDlg(QDialog, Ui_MultiQmlForm):
         layersNameList = []
         for i, layer in enumerate(self.mapLayers):
             layersNameList.append(layer.name())
-            self.tmpQmlSrcList.append(tempfile.mktemp(".qml"))
-            message, isSaved = layer.saveNamedStyle(self.tmpQmlSrcList[i])
+            layer.saveNamedStyle(
+                str(Path(self._style_backups.name) / f"{i}.qml")
+            )
 
         self.lvMapLayers.setModel(QStringListModel(layersNameList, self))
-        self.lvMapLayers.setSelectionMode(QAbstractItemView.ExtendedSelection)
-        self.lvMapLayers.setEditTriggers(QAbstractItemView.NoEditTriggers)
+        self.lvMapLayers.setSelectionMode(
+            QAbstractItemView.SelectionMode.ExtendedSelection
+        )
+        self.lvMapLayers.setEditTriggers(
+            QAbstractItemView.EditTrigger.NoEditTriggers
+        )
 
         if self.lvMapLayers.model().rowCount() == 0:
             self.pbnSelectAllLayers.setEnabled(False)
@@ -205,59 +214,28 @@ class MultiQmlDlg(QDialog, Ui_MultiQmlForm):
         self.writeSettings()
         self.close()
 
-    def closeEvent(self, event):
-        for i in range(len(self.mapLayers)):
-            if os.path.isfile(self.tmpQmlSrcList[i]):
-                os.remove(self.tmpQmlSrcList[i])
-        event.accept()
-
     def doApplyStyleButtonEnabled(self):
         if len(self.lvMapLayers.selectedIndexes()) == 0:
             self.pbnApplyStyle.setEnabled(False)
         else:
             self.pbnApplyStyle.setEnabled(True)
 
+    @pyqtSlot(bool)
     def on_rbnRasterLayers_toggled(self, checked):
-        for i, layer in enumerate(self.mapLayers):
-            idx = self.lvMapLayers.model().index(i, 0)
-            layerName = self.lvMapLayers.model().data(idx, 0)
-            for lyr in self.mapLayers:
-                if lyr.name() == layerName:
-                    break
-            if checked and (layer.type() != QgsMapLayer.VectorLayer):
-                self.lvMapLayers.setRowHidden(i, False)
-            elif not checked and (layer.type() == QgsMapLayer.RasterLayer):
-                self.lvMapLayers.setRowHidden(i, True)
-            else:
-                self.lvMapLayers.setRowHidden(i, True)
+        if checked:
+            for i, layer in enumerate(self.mapLayers):
+                self.lvMapLayers.setRowHidden(
+                    i, layer.type() == Qgis.LayerType.Vector
+                )
 
-            if checked and (layer.type() != QgsMapLayer.VectorLayer):
-                self.lvMapLayers.setRowHidden(i, False)
-            elif not checked and (layer.type() == QgsMapLayer.RasterLayer):
-                self.lvMapLayers.setRowHidden(i, True)
-            else:
-                self.lvMapLayers.setRowHidden(i, True)
-
+    @pyqtSlot(bool)
     def on_rbnVectorLayers_toggled(self, checked):
+        if not checked:
+            return
         for i, layer in enumerate(self.mapLayers):
-            idx = self.lvMapLayers.model().index(i, 0)
-            layerName = self.lvMapLayers.model().data(idx, 0)
-            for lyr in self.mapLayers:
-                if lyr.name() == layerName:
-                    break
-            if checked and (layer.type() != QgsMapLayer.RasterLayer):
-                self.lvMapLayers.setRowHidden(i, False)
-            elif not checked and (layer.type() == QgsMapLayer.VectorLayer):
-                self.lvMapLayers.setRowHidden(i, True)
-            else:
-                self.lvMapLayers.setRowHidden(i, True)
-
-            if checked and (layer.type() != QgsMapLayer.RasterLayer):
-                self.lvMapLayers.setRowHidden(i, False)
-            elif not checked and (layer.type() == QgsMapLayer.VectorLayer):
-                self.lvMapLayers.setRowHidden(i, True)
-            else:
-                self.lvMapLayers.setRowHidden(i, True)
+            self.lvMapLayers.setRowHidden(
+                i, layer.type() == Qgis.LayerType.Raster
+            )
 
     def readSettings(self):
         self.settings = QSettings("NextGIS", "MultiQml")
@@ -294,3 +272,10 @@ class MultiQmlDlg(QDialog, Ui_MultiQmlForm):
             QMessageBox.critical(
                 self, QCoreApplication.translate("MultiQmlDlg", "Error"), msg
             )
+
+    @staticmethod
+    def _load_qml(layer, path):
+        if layer.type() == Qgis.LayerType.Vector:
+            # Use the file even when the data source has a built-in style.
+            return layer.loadNamedStyle(path, loadFromLocalDb=True)
+        return layer.loadNamedStyle(path)

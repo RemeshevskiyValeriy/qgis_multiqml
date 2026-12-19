@@ -1,19 +1,19 @@
 [general]
-name = MultiQml
+name=MultiQml
+qgisMinimumVersion=3.32
+qgisMaximumVersion=4.99
 description=Apply a style from a QML file to multiple raster or vector layers
 description[ru]=Примените стиль из файла QML к нескольким растровым или векторным слоям.
 about=Select an existing QML style file to apply it to multiple raster or vector layers to make them appear to be the same. Developed by NextGIS. Any feedback is welcome at https://nextgis.com/contact
 about[ru]=Выберите существующий файл стиля QML, чтобы применить его к нескольким растровым или векторным слоям, чтобы они выглядели одинаково. Разработан компанией NextGIS. Любые отзывы приветствуются на https://nextgis.com/contact.
-category = Plugins
-version = 0.7.0
-qgisMinimumVersion = 3.0
-qgisMaximumVersion = 3.99
+category=Plugins
+version=0.7.0
 
-icon = icons/icon.png
+icon=icons/multiqml_logo.svg
 
-author = NextGIS
-authorName = NextGIS
-email = info@nextgis.com
+author=NextGIS
+authorName=NextGIS
+email=info@nextgis.com
 
 changelog=
       0.7.0
@@ -31,13 +31,15 @@ changelog=
         * confirmation question for 'save as default' added
         * 'save as default' setting is not saved anymore for safety reasons
 
-tags = raster, vector, style
+tags=raster, vector, style
 
-homepage = http://nextgis.com
-tracker = https://github.com/nextgis/qgis_multiqml/issues
-repository = https://github.com/nextgis/qgis_multiqml/
-video=https://youtu.be/jtEl1ToyGC0
-video[ru]=https://youtu.be/uHlGN9n_74I
+homepage=https://github.com/nextgis/qgis_multiqml
+tracker=https://github.com/nextgis/qgis_multiqml/issues
+repository=https://github.com/nextgis/qgis_multiqml
+user_guide=https://docs.nextgis.com/docs_ngqgis/source/multiqml.html
+user_guide[ru]=https://docs.nextgis.ru/docs_ngqgis/source/multiqml.html
+video=https://www.youtube.com/watch?v=jtEl1ToyGC0
+video[ru]=https://www.youtube.com/watch?v=uHlGN9n_74I
 
-experimental = False
-deprecated = False
+experimental=False
+deprecated=False

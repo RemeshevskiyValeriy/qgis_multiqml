@@ -2,139 +2,63 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="ru_RU">
 <context>
-    <name>AboutDialog</name>
-    <message>
-        <location filename="../about_dialog.py" line="220"/>
-        <source>Developers</source>
-        <translation>Разработчики</translation>
-    </message>
-    <message>
-        <location filename="../about_dialog.py" line="221"/>
-        <source>Homepage</source>
-        <translation>Домашняя страница</translation>
-    </message>
-    <message>
-        <location filename="../about_dialog.py" line="222"/>
-        <source>Please report bugs at</source>
-        <translation>Пожалуйста, сообщайте об ошибках в</translation>
-    </message>
-    <message>
-        <location filename="../about_dialog.py" line="225"/>
-        <source>Video with an overview of the plugin</source>
-        <translation>Видео с обзором плагина</translation>
-    </message>
-    <message>
-        <location filename="../about_dialog.py" line="226"/>
-        <source>Other helpful services by NextGIS</source>
-        <translation>Другие полезные сервисы от NextGIS</translation>
-    </message>
-    <message>
-        <location filename="../about_dialog.py" line="227"/>
-        <source>Convenient up-to-date data extracts for any place in the world</source>
-        <translation>Удобная выборка актуальных данных из любой точки мира</translation>
-    </message>
-    <message>
-        <location filename="../about_dialog.py" line="230"/>
-        <source>Fully featured Web GIS service</source>
-        <translation>Полнофункциональный Веб ГИС-сервис</translation>
-    </message>
-    <message>
-        <location filename="../about_dialog.py" line="215"/>
-        <source>REPORT_END</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../about_dialog.py" line="224"/>
-        <source>bugtracker</source>
-        <translation>багтрекер</translation>
-    </message>
-    <message>
-        <location filename="../about_dialog.py" line="75"/>
-        <source> by NextGIS</source>
-        <translation> от NextGIS</translation>
-    </message>
-</context>
-<context>
-    <name>AboutDialogBase</name>
-    <message>
-        <location filename="../ui/about_dialog_base.ui" line="14"/>
-        <source>About {plugin_name}</source>
-        <translation>О модуле {plugin_name}</translation>
-    </message>
-    <message>
-        <location filename="../ui/about_dialog_base.ui" line="33"/>
-        <source>Information</source>
-        <translation>Информация</translation>
-    </message>
-    <message>
-        <location filename="../ui/about_dialog_base.ui" line="72"/>
-        <source>License</source>
-        <translation>Лицензия</translation>
-    </message>
-    <message>
-        <location filename="../ui/about_dialog_base.ui" line="94"/>
-        <source>Components</source>
-        <translation>Компоненты</translation>
-    </message>
-    <message>
-        <location filename="../ui/about_dialog_base.ui" line="116"/>
-        <source>Contributors</source>
-        <translation>Участники</translation>
-    </message>
-    <message>
-        <location filename="../ui/about_dialog_base.ui" line="158"/>
-        <source>{plugin_name}</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../ui/about_dialog_base.ui" line="168"/>
-        <source>Version {version}</source>
-        <translation>Версия {version}</translation>
-    </message>
-    <message>
-        <location filename="../ui/about_dialog_base.ui" line="203"/>
-        <source>Get involved</source>
-        <translation>Присоединяйтесь</translation>
-    </message>
-    <message>
-        <location filename="../ui/about_dialog_base.ui" line="54"/>
-        <source>&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
-&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
-p, li { white-space: pre-wrap; }
-&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Sans Serif&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
-&lt;p style=&quot;-qt-paragraph-type:empty; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;br /&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation></translation>
-    </message>
-</context>
-<context>
     <name>MultiQmlDlg</name>
     <message>
-        <location filename="../multiqml.py" line="67"/>
+        <location filename="../multiqml.py" line="77"/>
         <source>MultiQML</source>
         <translation>MultiQML</translation>
     </message>
     <message>
-        <location filename="../multiqml.py" line="95"/>
+        <location filename="../multiqml.py" line="80"/>
+        <source>Enabling this option will cause overwriting of any existing QML files. Are you sure?</source>
+        <translation>Включение этой опции приведёт к перезаписи существующих файлов QML. Продолжить?</translation>
+    </message>
+    <message>
+        <location filename="../multiqml.py" line="99"/>
         <source>Open style</source>
         <translation>Открыть стиль</translation>
     </message>
     <message>
-        <location filename="../multiqml.py" line="95"/>
+        <location filename="../multiqml.py" line="102"/>
         <source>QGIS apply style file (*.qml)</source>
-        <translation>QGIS применить стиль (*.qml)</translation>
+        <translation>Файл стиля QGIS (*.qml)</translation>
     </message>
     <message>
-        <location filename="../multiqml.py" line="154"/>
+        <location filename="../multiqml.py" line="115"/>
+        <source>Unable to apply raster QML style "{style}" to vector layer "{layer}".</source>
+        <translation>Не удалось применить растровый стиль QML «{style}» к векторному слою «{layer}».</translation>
+    </message>
+    <message>
+        <location filename="../multiqml.py" line="126"/>
+        <source>Unable to apply vector QML style "{style}" to raster layer "{layer}".</source>
+        <translation>Не удалось применить векторный стиль QML «{style}» к растровому слою «{layer}».</translation>
+    </message>
+    <message>
+        <location filename="../multiqml.py" line="138"/>
+        <source>Unable to apply QML style "{style}" to layer "{layer}"
+{message}.</source>
+        <translation>Не удалось применить стиль QML «{style}» к слою «{layer}».
+{message}.</translation>
+    </message>
+    <message>
+        <location filename="../multiqml.py" line="159"/>
         <source>A style was not applied.</source>
-        <translation>Стиль не был применен.</translation>
+        <translation>Стиль не был применён.</translation>
     </message>
     <message>
-        <location filename="../multiqml.py" line="288"/>
+        <location filename="../multiqml.py" line="177"/>
+        <source>Unable to restore the initial style for layer "{layer}"
+{message}.</source>
+        <translation>Не удалось восстановить исходный стиль слоя «{layer}».
+{message}.</translation>
+    </message>
+    <message>
+        <location filename="../multiqml.py" line="268"/>
         <source>Information</source>
         <translation>Информация</translation>
     </message>
     <message>
-        <location filename="../multiqml.py" line="294"/>
+        <location filename="../multiqml.py" line="273"/>
         <source>Error</source>
         <translation>Ошибка</translation>
     </message>
@@ -162,27 +86,27 @@ p, li { white-space: pre-wrap; }
         <translation>Векторные</translation>
     </message>
     <message>
-        <location filename="../ui/multiqml_ui_base.ui" line="92"/>
+        <location filename="../ui/multiqml_ui_base.ui" line="89"/>
         <source>Apply style ...</source>
-        <translation>Применить стиль ...</translation>
+        <translation>Применить стиль…</translation>
     </message>
     <message>
-        <location filename="../ui/multiqml_ui_base.ui" line="99"/>
+        <location filename="../ui/multiqml_ui_base.ui" line="96"/>
         <source>Restore initial style</source>
         <translation>Восстановить начальный стиль</translation>
     </message>
     <message>
-        <location filename="../ui/multiqml_ui_base.ui" line="106"/>
+        <location filename="../ui/multiqml_ui_base.ui" line="103"/>
         <source>Select all layers</source>
         <translation>Выбрать все слои</translation>
     </message>
     <message>
-        <location filename="../ui/multiqml_ui_base.ui" line="113"/>
+        <location filename="../ui/multiqml_ui_base.ui" line="110"/>
         <source>Close</source>
         <translation>Закрыть</translation>
     </message>
     <message>
-        <location filename="../ui/multiqml_ui_base.ui" line="122"/>
+        <location filename="../ui/multiqml_ui_base.ui" line="119"/>
         <source>Save as default</source>
         <translation>Сохранить по умолчанию</translation>
     </message>
@@ -190,17 +114,22 @@ p, li { white-space: pre-wrap; }
 <context>
     <name>MultiQmlPlugin</name>
     <message>
-        <location filename="../plugin.py" line="67"/>
+        <location filename="../plugin.py" line="63"/>
         <source>MultiQml</source>
         <translation>MultiQml</translation>
     </message>
     <message>
-        <location filename="../plugin.py" line="78"/>
+        <location filename="../plugin.py" line="69"/>
+        <source>Apply single qml style to multiple raster or vector layers</source>
+        <translation>Применить единый стиль QML к нескольким растровым или векторным слоям</translation>
+    </message>
+    <message>
+        <location filename="../plugin.py" line="74"/>
         <source>About</source>
         <translation>О модуле</translation>
     </message>
     <message>
-        <location filename="../plugin.py" line="112"/>
+        <location filename="../plugin.py" line="83"/>
         <source>&amp;MultiQml</source>
         <translation>&amp;MultiQml</translation>
     </message>
